@@ -147,3 +147,14 @@ spec:
 ```
 </details>
 
+## Misc
+
+```
+snap unalias kubectl
+
+microk8s.stop
+microk8s.start
+
+microk8s.reset
+snap remove microk8s
+```
