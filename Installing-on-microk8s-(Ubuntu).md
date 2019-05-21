@@ -74,3 +74,76 @@ sudo apt-get install docker.io
 sudo usermod -aG docker ${USER}
 ```
 
+## Install tekton
+
+```
+kubectl create clusterrolebinding cluster-admin-binding --clusterrole=cluster-admin
+kubectl apply --filename https://storage.googleapis.com/tekton-releases/latest/release.yaml
+```
+
+## Install dashboard
+
+```
+docker login
+
+go get github.com/tektoncd/dashboard
+cd ${GOPATH}/src/github.com/tektoncd/dashboard
+
+dep ensure
+npm i
+npm run build_ko
+
+ko apply -f config/
+```
+
+### Define service and ingress (optional)
+
+```
+k apply -f dashboard-service.yaml
+
+k apply -f dashboard-ingress.yaml
+```
+
+<details>
+<summary>dashboard-service.yaml</summary>
+
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: tekton-dashboard-service
+  labels:
+    app: tekton-dashboard-service
+spec:
+  ports:
+    - name: http
+      port: 9097
+      targetPort: 9097
+  selector:
+    app: tekton-dashboard
+```
+</details>
+
+<details>
+<summary>dashboard-ingress.yaml</summary>
+
+```
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: "tekton-dashboard-ingress"
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+spec:
+  rules:
+  - host: <hostname>
+    http:
+      paths:
+      - path: /
+        backend:
+          serviceName: "tekton-dashboard-service"
+          servicePort: 9097
+```
+</details>
+
